@@ -1,0 +1,1274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--ARTIFACT-START-->
+<title>Commuter Study Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: a single phone (the prototype) beside a narrow column of scenario controls; on phones the device fills the width and the controls follow below. */
+:root {
+  --page: #F2F5F3;
+  --surface: #FAFBF9;
+  --surface-2: #E6ECE7;
+  --ink: #17231C;
+  --ink-2: #536258;
+  --line: #CAD5CD;
+  --accent: #1E6A44;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #D4EADB;
+  --flag: #9A5300;
+  --flag-soft: #FBE8CC;
+  --bad: #A8352A;
+  --bad-soft: #F6DCD8;
+  --rest: #4A48A0;
+  --rest-soft: #DEDDF6;
+  --frame: #DCE3DE;
+  --reel-bg: #12201A;
+  --reel-ink: #F1F5F2;
+  --reel-dim: #A9BCB0;
+  --shadow: 0 1px 2px rgba(20, 40, 28, .08), 0 8px 24px rgba(20, 40, 28, .10);
+
+  --f-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Verdana", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --r-btn: 999px;
+  --r-card: 14px;
+}
+:root { color-scheme: light; }
+
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 15px/1.45 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 40px;
+}
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; letter-spacing: -.01em; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+
+/* ---------- Page shell ---------- */
+.shell {
+  max-width: 1040px; margin: 0 auto;
+  display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 40px; align-items: start;
+}
+.side { display: grid; gap: 24px; padding-top: 8px; min-width: 0; }
+.eyebrow { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); font-weight: 700; }
+.side h1 { font-size: 34px; line-height: 1.05; margin-top: 6px; }
+.side p { margin: 8px 0 0; color: var(--ink-2); max-width: 46ch; }
+.panel { display: grid; gap: 10px; }
+.panel h2 { font-size: 15px; font-family: var(--f-body); font-weight: 700; letter-spacing: 0; }
+.demo-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.demo-btn {
+  border: 1.5px solid var(--line); background: var(--surface); border-radius: 10px;
+  padding: 8px 12px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; font-size: 14px;
+}
+.demo-btn:hover { border-color: var(--accent); }
+.demo-btn svg { width: 16px; height: 16px; color: var(--accent); }
+.changes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.changes li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; font-size: 14px; color: var(--ink-2); }
+.changes b { color: var(--ink); font-weight: 700; }
+.changes .n { font-family: var(--f-mono); font-size: 12px; color: var(--accent); padding-top: 2px; }
+.hint { font-size: 13px; color: var(--ink-2); }
+
+/* ---------- Device ---------- */
+.device {
+  width: 400px; height: 812px; background: var(--frame); border-radius: 48px; padding: 12px;
+  box-shadow: var(--shadow); justify-self: center; border: 1.5px solid var(--line);
+}
+.screen {
+  position: relative; width: 100%; height: 100%; border-radius: 37px; overflow: hidden;
+  background: var(--surface); display: flex; flex-direction: column;
+}
+.status {
+  height: 44px; flex: none; display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 26px 0; font-size: 14px; font-weight: 700;
+}
+.status .right { display: flex; gap: 8px; align-items: center; }
+.status svg { width: 16px; height: 16px; }
+.pill-off {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700;
+  background: var(--accent-soft); color: var(--accent); padding: 2px 8px; border-radius: 99px;
+}
+.pill-off.lost { background: var(--flag-soft); color: var(--flag); }
+.pill-off svg { width: 12px; height: 12px; }
+
+.appbar {
+  flex: none; background: var(--accent); color: var(--accent-ink); padding: 10px 20px 12px;
+  display: flex; align-items: center; gap: 10px;
+}
+.appbar h2 { font-size: 20px; font-family: var(--f-display); }
+.appbar svg { width: 22px; height: 22px; }
+.tripbar {
+  flex: none; margin: 4px 16px 0; padding: 8px 12px; border-radius: 12px; background: var(--surface-2);
+  display: flex; align-items: center; gap: 10px; font-size: 13px;
+}
+.tripbar .line-dot {
+  width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 13px;
+}
+.tripbar .txt { min-width: 0; flex: 1; }
+.tripbar .txt b { display: block; }
+.tripbar .txt span { color: var(--ink-2); }
+.stops { display: flex; gap: 3px; margin-top: 5px; }
+.stops i { height: 4px; flex: 1; border-radius: 2px; background: var(--line); }
+.stops i.on { background: var(--accent); }
+
+main#view { flex: 1; min-height: 0; overflow-y: auto; position: relative; }
+.pad { padding: 16px 20px 24px; display: grid; gap: 16px; align-content: start; }
+
+/* ---------- Bottom navbar (Design change #1) ---------- */
+nav.navbar {
+  flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  padding: 10px 14px 22px; border-top: 1px solid var(--line); background: var(--surface);
+}
+.navbtn {
+  border: 0; border-radius: 14px; padding: 8px 4px 7px; cursor: pointer; background: var(--surface-2);
+  display: grid; justify-items: center; gap: 2px; font-size: 13px; font-weight: 700;
+}
+.navbtn svg { width: 20px; height: 20px; }
+.navbtn[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
+.navbtn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+
+/* ---------- Shared controls: every tappable thing is filled, rounded and labelled ---------- */
+.btn {
+  border: 0; border-radius: var(--r-btn); padding: 13px 20px; cursor: pointer; font-weight: 700; font-size: 15px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px;
+  background: var(--accent); color: var(--accent-ink); text-decoration: none;
+}
+.btn svg { width: 18px; height: 18px; flex: none; }
+.btn.alt { background: var(--accent-soft); color: var(--accent); }
+.btn.flagged { background: var(--flag-soft); color: var(--flag); }
+.btn.rest { background: var(--rest-soft); color: var(--rest); }
+.btn.sm { min-height: 38px; padding: 8px 14px; font-size: 14px; }
+.btn.block { width: 100%; }
+.btn:disabled { opacity: .5; cursor: default; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row > .btn { flex: 1 1 0; }
+.muted { color: var(--ink-2); }
+.small { font-size: 13px; }
+.h-screen { font-size: 26px; line-height: 1.1; }
+.label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--ink-2); }
+
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 99px; background: var(--surface-2); color: var(--ink-2); display: inline-flex; gap: 4px; align-items: center; }
+.tag.time { background: var(--flag-soft); color: var(--flag); }
+.tag.ok { background: var(--accent-soft); color: var(--accent); }
+.tag svg { width: 12px; height: 12px; }
+
+/* ---------- Plan ---------- */
+.trip-head { display: grid; gap: 4px; }
+.trip-head .when { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.trip-head .when .mono { font-size: 20px; }
+.task {
+  display: grid; grid-template-columns: 28px 1fr auto; gap: 12px; align-items: start;
+  padding: 14px; border: 1.5px solid var(--line); border-radius: var(--r-card); background: var(--surface);
+  cursor: pointer; text-align: left; width: 100%;
+}
+.task.sel { border-color: var(--accent); background: color-mix(in srgb, var(--accent-soft) 45%, var(--surface)); }
+.task .box {
+  width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--ink-2); display: grid; place-items: center; margin-top: 1px;
+}
+.task.sel .box { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.task .box svg { width: 16px; height: 16px; stroke-width: 3; }
+.task .t { font-weight: 700; }
+.task .c { font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
+.task .kind { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--surface-2); color: var(--ink-2); }
+.task .kind svg { width: 18px; height: 18px; }
+.task-list { display: grid; gap: 10px; }
+.budget { display: grid; gap: 6px; }
+.budget .bar { height: 8px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+.budget .bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; transition: width .3s; }
+.budget .bar.over i { background: var(--flag); }
+.budget .lbl { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); }
+.offline {
+  display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1.5px dashed var(--line); font-size: 13px;
+}
+.offline svg { width: 20px; height: 20px; color: var(--accent); flex: none; }
+.offline .prog { height: 4px; border-radius: 2px; background: var(--surface-2); margin-top: 6px; overflow: hidden; }
+.offline .prog i { display: block; height: 100%; width: 0; background: var(--accent); animation: dl 1.4s ease-out forwards; }
+@keyframes dl { to { width: 100%; } }
+.or { text-align: center; font-size: 13px; color: var(--ink-2); }
+
+.status-chip { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; white-space: nowrap; display: inline-flex; gap: 4px; align-items: center; }
+.status-chip svg { width: 12px; height: 12px; stroke-width: 3; }
+.status-chip.todo { background: var(--surface-2); color: var(--ink-2); }
+.status-chip.active { background: var(--flag-soft); color: var(--flag); }
+.status-chip.done { background: var(--accent-soft); color: var(--accent); }
+.status-chip.skipped { background: var(--surface-2); color: var(--ink-2); text-decoration: line-through; }
+
+/* ---------- Podcast ---------- */
+.pc-art {
+  aspect-ratio: 1 / 1; max-width: 100%; width: 190px; justify-self: center; border-radius: 28px;
+  background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; position: relative; overflow: hidden;
+}
+.pc-art svg { width: 76px; height: 76px; }
+.pc-art .ring { position: absolute; inset: 0; border-radius: inherit; }
+.playing .pc-art .ring { animation: breathe 2.4s ease-in-out infinite; }
+@keyframes breathe { 50% { box-shadow: inset 0 0 0 12px color-mix(in srgb, var(--accent-ink) 18%, transparent); } }
+.pc-title { text-align: center; display: grid; gap: 2px; }
+.pc-title h2 { font-size: 22px; }
+.wave { display: flex; align-items: center; gap: 3px; height: 44px; }
+.wave i { flex: 1; border-radius: 2px; background: var(--line); }
+.wave i.on { background: var(--accent); }
+.scrub { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); }
+.caption {
+  min-height: 62px; padding: 10px 14px; background: var(--surface-2); border-radius: 12px; font-size: 14px;
+}
+.caption .label { display: block; margin-bottom: 2px; }
+.controls { display: flex; justify-content: center; align-items: center; gap: 18px; }
+.ctl { width: 54px; height: 54px; border-radius: 50%; border: 0; background: var(--surface-2); cursor: pointer; display: grid; place-items: center; }
+.ctl svg { width: 26px; height: 26px; }
+.ctl.main { width: 74px; height: 74px; background: var(--accent); color: var(--accent-ink); }
+.ctl.main svg { width: 32px; height: 32px; }
+.marks { position: relative; height: 10px; margin-top: -6px; }
+.marks i { position: absolute; top: 0; width: 8px; height: 8px; margin-left: -4px; border-radius: 2px; transform: rotate(45deg); background: var(--flag); }
+.marks i.done { background: var(--accent); }
+
+.recall {
+  border-radius: var(--r-card); padding: 18px; display: grid; gap: 12px;
+  background: var(--surface); border: 2px solid var(--flag);
+}
+.recall .badge { justify-self: start; }
+.badge { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; display: inline-flex; gap: 6px; align-items: center; letter-spacing: .02em; }
+.badge svg { width: 14px; height: 14px; }
+.badge.flag { background: var(--flag-soft); color: var(--flag); }
+.badge.good { background: var(--accent-soft); color: var(--accent); }
+.badge.rest { background: var(--rest-soft); color: var(--rest); }
+.recall .q { font-family: var(--f-display); font-size: 21px; line-height: 1.2; font-weight: 600; }
+.listening { display: flex; gap: 12px; align-items: center; }
+.mic-dot { width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; flex: none; animation: pulse 1.2s ease-in-out infinite; }
+.mic-dot svg { width: 24px; height: 24px; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 22%, transparent); } }
+.demo-note { font-size: 12px; color: var(--ink-2); border-top: 1px dashed var(--line); padding-top: 10px; }
+.answer { padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); }
+.answer ul { margin: 4px 0 0; padding-left: 18px; }
+
+/* ---------- Quiz (shared with reels poll) ---------- */
+.opts { display: grid; gap: 10px; }
+.opt {
+  width: 100%; text-align: left; border: 2px solid var(--line); background: var(--surface); border-radius: 14px;
+  padding: 14px 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 12px; min-height: 54px;
+}
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .mark { margin-left: auto; display: inline-flex; gap: 4px; align-items: center; font-size: 12px; white-space: nowrap; }
+.opt .mark svg { width: 18px; height: 18px; stroke-width: 3; }
+.opt.right { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.opt.right .mark { color: var(--accent); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); border-style: dashed; }
+.opt.wrong .mark { color: var(--bad); }
+.opt:disabled { cursor: default; }
+.opt .key { width: 26px; height: 26px; border-radius: 50%; border: 2px solid currentColor; display: grid; place-items: center; font-size: 12px; flex: none; opacity: .6; }
+.card-count { display: flex; align-items: center; gap: 10px; }
+.card-count .dots { display: flex; gap: 5px; }
+.card-count .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.card-count .dots i.on { background: var(--accent); }
+.feedback { padding: 12px 14px; border-radius: 12px; font-size: 14px; display: flex; gap: 10px; align-items: flex-start; }
+.feedback svg { width: 20px; height: 20px; flex: none; stroke-width: 3; }
+.feedback.good { background: var(--accent-soft); }
+.feedback.good svg { color: var(--accent); }
+.feedback.bad { background: var(--flag-soft); }
+.feedback.bad svg { color: var(--flag); }
+
+.center { min-height: 100%; display: grid; place-items: center; text-align: center; padding: 24px; }
+.center .stack { display: grid; gap: 14px; justify-items: center; max-width: 300px; }
+.big-icon { width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.big-icon svg { width: 44px; height: 44px; stroke-width: 2.5; }
+.resume-card {
+  width: 100%; border: 0; cursor: pointer; border-radius: 20px; padding: 22px; background: var(--accent); color: var(--accent-ink);
+  display: grid; gap: 4px; text-align: left;
+}
+.resume-card .big { font-family: var(--f-display); font-size: 28px; font-weight: 700; display: flex; gap: 10px; align-items: center; }
+.resume-card .big svg { width: 26px; height: 26px; }
+
+/* ---------- Reels ---------- */
+.reels-wrap { position: absolute; inset: 0; background: var(--reel-bg); color: var(--reel-ink); }
+.reels { position: absolute; inset: 0; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; }
+.reels::-webkit-scrollbar { display: none; }
+.reel { height: 100%; scroll-snap-align: start; scroll-snap-stop: always; position: relative; padding: 58px 64px 20px 20px; display: grid; grid-template-rows: auto 1fr auto; gap: 14px; }
+.reel .r-topic { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--reel-dim); font-weight: 700; }
+.reel .r-visual { display: grid; place-items: center; align-content: center; gap: 14px; text-align: center; }
+.reel .r-big { font-family: var(--f-display); font-size: 30px; line-height: 1.08; font-weight: 700; }
+.reel .r-code { font-family: var(--f-mono); font-size: 15px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-radius: 10px; padding: 10px 12px; line-height: 1.5; text-align: left; }
+.reel .r-cap { font-size: 15px; display: grid; gap: 10px; }
+.reel .r-cap p { margin: 0; }
+.reel .r-next { font-size: 12px; color: var(--reel-dim); display: flex; gap: 6px; align-items: center; }
+.reel .r-next svg { width: 14px; height: 14px; }
+.reel-prog { position: absolute; top: 12px; left: 20px; right: 20px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.22); overflow: hidden; }
+.reel-prog i { display: block; height: 100%; width: 0; background: var(--reel-ink); }
+.reel-top { position: absolute; top: 24px; left: 20px; right: 16px; display: flex; gap: 8px; align-items: center; z-index: 2; pointer-events: none; }
+.reel-top > * { pointer-events: auto; }
+.chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+.chip { border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.25); color: var(--reel-ink); border-radius: 99px; padding: 4px 11px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.chip[aria-pressed="true"] { background: var(--reel-ink); color: var(--reel-bg); border-color: var(--reel-ink); }
+.counter { font-size: 12px; font-weight: 700; background: rgba(0,0,0,.35); padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+.rail { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); display: grid; gap: 10px; z-index: 2; justify-items: center; }
+.rail button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.14); color: var(--reel-ink); cursor: pointer; display: grid; place-items: center; }
+.rail button svg { width: 22px; height: 22px; }
+.rail button:disabled { opacity: .3; cursor: default; }
+.rail .left-n { font-size: 11px; color: var(--reel-dim); text-align: center; line-height: 1.2; }
+.quiz-btn { justify-self: start; background: var(--reel-ink); color: var(--reel-bg); }
+.quiz-btn.ready { animation: nudge 1.6s ease-in-out infinite; }
+@keyframes nudge { 50% { box-shadow: 0 0 0 7px rgba(255,255,255,.18); } }
+.swipe-cue { position: absolute; inset: 0; z-index: 5; background: rgba(6,12,9,.72); display: grid; place-items: center; text-align: center; color: var(--reel-ink); }
+.swipe-cue .stack { display: grid; gap: 14px; justify-items: center; }
+.swipe-cue .chev { display: grid; justify-items: center; animation: rise 1.5s ease-in-out infinite; }
+.swipe-cue .chev svg { width: 44px; height: 44px; margin-top: -26px; }
+.swipe-cue .chev svg:first-child { margin-top: 0; opacity: .5; }
+@keyframes rise { 0% { transform: translateY(24px); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-24px); opacity: 0; } }
+.poll {
+  position: absolute; left: 16px; right: 16px; bottom: 16px; z-index: 6; background: var(--surface); color: var(--ink);
+  border-radius: 20px; padding: 18px; display: grid; gap: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.45);
+}
+.poll .q { font-family: var(--f-display); font-size: 19px; font-weight: 600; line-height: 1.2; }
+.paused-tag { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 68px; height: 68px; border-radius: 50%; background: rgba(0,0,0,.45); display: grid; place-items: center; pointer-events: none; }
+.paused-tag svg { width: 30px; height: 30px; }
+
+/* ---------- Kickstarter ---------- */
+.steps { display: flex; gap: 6px; }
+.steps i { flex: 1; height: 6px; border-radius: 3px; background: var(--surface-2); }
+.steps i.done { background: var(--accent); }
+.steps i.skip { background: var(--line); }
+.steps i.now { background: var(--flag); }
+.step-card { border: 2px dashed var(--line); border-radius: var(--r-card); padding: 16px; display: grid; gap: 8px; }
+.step-card .s-title { font-family: var(--f-display); font-size: 20px; font-weight: 600; line-height: 1.2; }
+.res { display: grid; gap: 8px; }
+.res-btn {
+  border: 0; border-radius: 14px; background: var(--accent-soft); color: var(--ink); cursor: pointer; padding: 12px 14px;
+  display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; text-align: left; width: 100%;
+}
+.res-btn svg { width: 20px; height: 20px; color: var(--accent); }
+.res-btn b { display: block; font-size: 15px; }
+.res-btn span { font-size: 12px; color: var(--ink-2); }
+.res-btn.opened .seen { color: var(--accent); font-size: 12px; font-weight: 700; }
+textarea { width: 100%; min-height: 90px; resize: vertical; font: inherit; color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.sum-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sum-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.sum-list svg { width: 18px; height: 18px; flex: none; margin-top: 1px; stroke-width: 3; }
+.sum-list .ok svg { color: var(--accent); }
+.sum-list .left svg { color: var(--ink-2); }
+.sum-list .fl svg { color: var(--flag); }
+
+/* ---------- Rest ---------- */
+.rest-view { position: absolute; inset: 0; background: var(--rest-soft); color: var(--ink); display: grid; place-items: center; padding: 24px; text-align: center; }
+.rest-view .stack { display: grid; gap: 14px; justify-items: center; max-width: 300px; }
+.rest-view .moon { width: 100px; height: 100px; border-radius: 50%; background: var(--rest); color: var(--rest-soft); display: grid; place-items: center; animation: float 5s ease-in-out infinite; }
+.rest-view .moon svg { width: 46px; height: 46px; }
+@keyframes float { 50% { transform: translateY(-6px); } }
+.rest-view h2 { font-size: 30px; }
+.rest-view .btn { width: 100%; }
+.toggle { display: flex; align-items: center; gap: 12px; text-align: left; font-size: 14px; background: var(--surface); border-radius: 14px; padding: 12px 14px; width: 100%; border: 0; cursor: pointer; }
+.toggle .sw { width: 42px; height: 24px; border-radius: 12px; background: var(--line); position: relative; flex: none; transition: background .2s; }
+.toggle .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--surface); transition: left .2s; }
+.toggle[aria-checked="true"] .sw { background: var(--rest); }
+.toggle[aria-checked="true"] .sw::after { left: 21px; }
+
+/* ---------- Overlays ---------- */
+#layer { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+#layer > * { pointer-events: auto; }
+.scrim { position: absolute; inset: 0; background: rgba(8, 16, 11, .45); }
+.sheet {
+  position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-radius: 26px 26px 0 0;
+  padding: 10px 18px 26px; display: grid; gap: 10px; animation: up .25s ease-out;
+}
+.sheet .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); justify-self: center; margin-bottom: 4px; }
+.sheet h3 { font-size: 20px; }
+@keyframes up { from { transform: translateY(40px); opacity: 0; } }
+.mode-btn {
+  width: 100%; border: 0; border-radius: 14px; background: var(--surface-2); cursor: pointer; padding: 12px 14px;
+  display: grid; grid-template-columns: 38px 1fr auto; gap: 12px; align-items: center; text-align: left;
+}
+.mode-btn .ic { width: 38px; height: 38px; border-radius: 11px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; }
+.mode-btn .ic svg { width: 20px; height: 20px; }
+.mode-btn.rest .ic { background: var(--rest); color: var(--rest-soft); }
+.mode-btn b { display: block; }
+.mode-btn span { font-size: 13px; color: var(--ink-2); }
+.mode-btn .go { width: 18px; height: 18px; color: var(--ink-2); transform: rotate(90deg); }
+.popup {
+  position: absolute; left: 18px; right: 18px; top: 50%; transform: translateY(-50%); background: var(--surface);
+  border-radius: 22px; padding: 20px; display: grid; gap: 12px; box-shadow: var(--shadow); animation: pop .2s ease-out;
+}
+@keyframes pop { from { opacity: 0; transform: translateY(-46%); } }
+.popup h3 { font-size: 21px; }
+.banner {
+  position: absolute; top: 48px; left: 12px; right: 12px; border-radius: 18px; padding: 12px 14px; background: var(--surface);
+  box-shadow: 0 6px 24px rgba(0,0,0,.25); display: grid; gap: 10px; border: 2px solid var(--flag); animation: drop .25s ease-out;
+}
+.banner .top { display: flex; gap: 10px; align-items: flex-start; }
+.banner .top svg { width: 22px; height: 22px; color: var(--flag); flex: none; }
+.banner .x { margin-left: auto; border: 0; background: transparent; cursor: pointer; padding: 4px; border-radius: 8px; color: var(--ink-2); }
+.banner .x svg { color: var(--ink-2); width: 18px; height: 18px; }
+@keyframes drop { from { transform: translateY(-20px); opacity: 0; } }
+.toast {
+  position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--ink); color: var(--surface);
+  padding: 10px 16px; border-radius: 99px; font-size: 13px; font-weight: 700; white-space: nowrap; animation: pop2 .2s ease-out;
+}
+@keyframes pop2 { from { opacity: 0; transform: translate(-50%, 8px); } }
+.external { position: absolute; inset: 0; background: var(--surface-2); display: grid; grid-template-rows: auto 1fr; }
+.external .ext-bar { padding: 54px 18px 12px; background: var(--surface); border-bottom: 1px solid var(--line); display: grid; gap: 2px; }
+.external .ext-body { padding: 20px; display: grid; gap: 12px; align-content: start; }
+.external .skel { height: 12px; border-radius: 6px; background: var(--line); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- Narrow screens: the device becomes the page ---------- */
+@media (max-width: 900px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .device { order: -1; }
+}
+@media (max-width: 460px) {
+  body { padding-block: 12px 32px; }
+  .device { width: 100%; height: 760px; max-height: calc(100svh - 24px); min-height: 600px; padding: 0; border-radius: 28px; }
+  .screen { border-radius: 28px; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <section class="side" aria-label="About this prototype">
+    <div>
+      <div class="eyebrow">CSC318 · High-fidelity prototype</div>
+      <h1>Commuter Study</h1>
+    </div>
+
+    <div class="panel">
+      <h2>Simulate the commute</h2>
+      <div class="demo-grid">
+        <button class="demo-btn" data-act="demoNextStop" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Next stop</button>
+        <button class="demo-btn" data-act="demoStopNext" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>Your stop is next</button>
+        <button class="demo-btn" data-act="demoDelay" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>25-min delay</button>
+        <button class="demo-btn" data-act="demoSignal" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19v-2M9 19v-5M13 19v-8M17 19V6"/></svg>Toggle signal</button>
+        <button class="demo-btn" data-act="demoReset" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/></svg>Reset</button>
+      </div>
+    </div>
+
+  </section>
+
+  <div class="device">
+    <div class="screen" id="screen">
+      <div class="status">
+        <span class="mono" id="clock">8:04</span>
+        <span class="right" id="statusRight"></span>
+      </div>
+      <header class="appbar" id="appbar"></header>
+      <div class="tripbar" id="tripbar"></div>
+      <main id="view" aria-live="polite"></main>
+      <nav class="navbar" id="navbar" aria-label="App navigation"></nav>
+      <div id="layer"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  /* ---------- Icons ---------- */
+  const P = {
+    play: '<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',
+    pause: '<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    up: '<path d="M6 15l6-6 6 6"/>',
+    down: '<path d="M6 9l6 6 6-6"/>',
+    download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+    plan: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/>',
+    mode: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+    end: '<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>',
+    moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    podcast: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+    reels: '<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z" fill="currentColor"/>',
+    quiz: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17h.01"/>',
+    kick: '<path d="M4 19h5v-5h5V9h6"/><path d="M17 5l3 4"/>',
+    ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+    back15: '<path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4M4.5 4v4h4"/><text x="12" y="15.2" text-anchor="middle" font-size="7" font-weight="700" fill="currentColor" stroke="none" font-family="system-ui">15</text>',
+    fwd15: '<path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4M19.5 4v4h-4"/><text x="12" y="15.2" text-anchor="middle" font-size="7" font-weight="700" fill="currentColor" stroke="none" font-family="system-ui">15</text>',
+    signal: '<path d="M5 19v-2M9 19v-5M13 19v-8M17 19V6"/>',
+    nosignal: '<path d="M5 19v-2M9 19v-5M13 19v-8M17 19V6" opacity=".35"/><path d="M3 4l18 16"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
+    clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+    hand: '<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11M12 10V8.5a1.5 1.5 0 0 1 3 0V11M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.8-2.4L4 15.5a1.6 1.6 0 0 1 2.4-2L9 15"/>',
+    seat: '<path d="M7 4v9h10M7 13l-1 7M17 13v7M7 9h8"/>',
+    replay: '<path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>'
+  };
+  const ic = (n, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${P[n]}</svg>`;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+  /* ---------- Placeholder content ---------- */
+  const STAGES = [
+    { line: '1', name: 'Line 1', to: 'Bloor-Yonge', stops: 10 },
+    { line: '2', name: 'Line 2', to: 'St George', stops: 2 }
+  ];
+  const TASKS = [
+    { id: 'pod', kind: 'podcast', title: 'Lec 9 audio: Evaluation', course: 'CSC318 · lecture podcast', mins: 45, tags: [['ok', 'hands-free'], ['', 'offline']] },
+    { id: 'reel', kind: 'reels', title: 'Link layer reels', course: 'CSC458 · Lecture 7 · 6 reels', mins: 10, tags: [['', 'one hand'], ['', 'offline']] },
+    { id: 'quiz', kind: 'quiz', title: 'Week 8 quiz: ARP & switching', course: 'CSC458 · 5 cards', mins: 5, tags: [['', 'one hand'], ['', 'offline']] },
+    { id: 'kick', kind: 'kick', title: 'A2 Part A kickstart', course: 'CSC458 · due Fri Nov 20, 11:59 pm', mins: 20, tags: [['', 'best seated']] }
+  ];
+  const KIND_LABEL = { podcast: 'Podcast', reels: 'Reels', quiz: 'Quick quiz', kick: 'Kickstarter' };
+
+  const POD = {
+    title: 'Lec 9: Evaluation', course: 'CSC318 · audio summary', dur: 760,
+    prompts: [
+      { at: 140, topic: 'Data-gathering methods', q: 'Name 3 data-gathering methods.', a: ['Questionnaires', 'Interviews', 'Observation'], note: 'Questionnaires, interviews and observation.' },
+      { at: 360, topic: 'Heuristic evaluation', q: 'Who does the evaluating in a heuristic evaluation?', a: ['Experts, not users'], note: 'Experts check the UI against a list of heuristics.' },
+      { at: 590, topic: 'Severity ratings', q: 'What does a severity rating of 4 mean?', a: ['Usability catastrophe: fix it before release'], note: '4 is a usability catastrophe. Fix it before release.' }
+    ],
+    captions: [
+      [0, 'Today is about evaluation: how we find out whether a design actually works for the people using it.'],
+      [70, 'We gather data three main ways: questionnaires for breadth, interviews for depth, and observation to see what people really do.'],
+      [150, 'Think-aloud studies ask a participant to narrate their thoughts while they complete realistic tasks.'],
+      [250, 'In a heuristic evaluation, a small group of experts inspects the interface against a list of usability heuristics.'],
+      [370, 'Nielsen\'s ten heuristics include visibility of system status and user control and freedom.'],
+      [470, 'Each problem gets a severity rating from 0, not a problem, up to 4, a usability catastrophe.'],
+      [600, 'Combine methods. Experts catch many issues cheaply, but only users show you what they actually struggle with.'],
+      [700, 'Recap: pick the method that answers your question, then triangulate.']
+    ]
+  };
+
+  const QUIZ = {
+    title: 'Week 8 quiz: ARP & switching',
+    cards: [
+      { q: 'What does ARP do?', o: ['Routes packets', 'Maps IP to MAC', 'Maps MAC to port'], a: 1, why: 'ARP finds the MAC address that belongs to an IP on the local network.' },
+      { q: 'A MAC address is…', o: ['A 48-bit hardware address', 'An alias for an IP address', 'A TCP port number'], a: 0, why: 'It is a 48-bit identifier assigned to a network interface.' },
+      { q: 'What does a switch use to forward a frame?', o: ['Destination IP', 'Destination MAC', 'The TTL field'], a: 1, why: 'Switches forward on destination MAC using their MAC → port table.' },
+      { q: 'Which layer does Ethernet work at?', o: ['Link layer', 'Network layer', 'Transport layer'], a: 0, why: 'Ethernet is a link-layer protocol.' },
+      { q: 'If the MAC for an IP is unknown, the host sends…', o: ['An ICMP echo', 'A TCP SYN', 'A broadcast ARP request'], a: 2, why: 'It broadcasts "Who has 10.0.0.7?" and waits for a reply.' }
+    ]
+  };
+
+  const REELS = [
+    { topic: 'MAC', title: 'What is a MAC address?', dur: 38, big: 'A name tag for your network card', code: '3C:22:FB:9A:01:7E', cap: '48 bits, written as six hex pairs. It stays with the hardware, not the network.',
+      quiz: { q: 'A MAC address identifies…', o: ['A website', 'A network interface', 'A route in a router'], a: 1 } },
+    { topic: 'MAC', title: 'MAC vs IP', dur: 45, big: 'IP is where you are.<br>MAC is who you are.', code: 'IP   10.0.0.7   changes per network\nMAC  3C:22:…    stays on the card', cap: 'Your laptop gets a new IP on campus Wi-Fi, but its MAC address is the same everywhere.' },
+    { topic: 'ARP', title: 'What does ARP do?', dur: 52, big: '"Who has 10.0.0.7?"', code: 'ARP request  → broadcast\nARP reply    ← 3C:22:FB:9A:01:7E', cap: 'ARP turns an IP address into the MAC address you need to send a frame on the local network.',
+      quiz: { q: 'What does ARP do?', o: ['Routes packets', 'Maps IP to MAC', 'Maps MAC to port'], a: 1 } },
+    { topic: 'ARP', title: 'The ARP cache', dur: 41, big: 'Ask once, remember for a while', code: '$ arp -a\n10.0.0.1  a4:91:b1:0c:22:e0', cap: 'Hosts cache replies so they do not broadcast for every packet. Entries expire after a few minutes.' },
+    { topic: 'Switching', title: 'How switches learn', dur: 57, big: 'Source in, table out', code: 'MAC          PORT\n3C:22:…:7E   3\nA4:91:…:E0   1', cap: 'A switch reads the source MAC of each frame and remembers which port it came from.',
+      quiz: { q: 'A switch forwards a frame using its…', o: ['Destination MAC', 'Destination IP', 'TTL field'], a: 0 } },
+    { topic: 'ARP', title: 'ARP spoofing', dur: 49, big: 'Anyone can answer', code: 'reply ← "10.0.0.1 is at\n        66:66:66:66:66:66"', cap: 'ARP has no authentication, so an attacker can claim to be the gateway. Detecting this is A2 Part A.' }
+  ];
+
+  const KICK = {
+    title: 'A2 Part A: ARP spoofing detector', course: 'CSC458', due: 'Due Fri Nov 20, 11:59 pm',
+    steps: [
+      { t: 'Read the handout Q1–Q3 and write down what ARP does.', why: 'Start with what Part A is asking. Five minutes is enough.',
+        res: [{ name: 'A2 handout, page 1–2', where: 'Opens in Quercus', app: 'Quercus' }, { name: 'Lecture 7, slide 14', where: 'Opens the Lecture 7 PDF', app: 'Lecture 7 PDF' }] },
+      { t: 'Review the ARP packet format.', why: 'You will parse these fields in your detector.',
+        res: [{ name: 'Lecture 7, slides 18–22', where: 'Opens the Lecture 7 PDF', app: 'Lecture 7 PDF' }, { name: 'Reel: What does ARP do?', where: 'Opens in this app', app: 'reels' }] },
+      { t: 'Download the starter code and run the tests once.', why: 'Seeing the tests fail tells you what "done" looks like.',
+        res: [{ name: 'Starter code (a2-starter.zip)', where: 'Opens in MarkUs', app: 'MarkUs' }] },
+      { t: 'Sketch your approach in 2–3 lines.', why: 'Saved offline. You will see it next time you open the assignment.', notes: true, res: [] }
+    ],
+    after: ['Implement detect_spoof()', 'Part B: mitigation write-up']
+  };
+
+  /* ---------- State ---------- */
+  let S;
+  function fresh() {
+    return {
+      phase: 'pre', view: 'plan', prevView: 'plan',
+      sel: { pod: true, reel: true, quiz: true, kick: false },
+      status: { pod: 'todo', reel: 'todo', quiz: 'todo', kick: 'todo' },
+      offline: 'ready', signal: true,
+      stage: 0, stopsLeft: STAGES[0].stops,
+      flagged: [], layer: null, banner: null, toast: null,
+      pod: { t: 0, playing: false, stage: 'play', results: {}, active: -1, count: 3, list: null },
+      quiz: { card: 0, picks: [], paused: false, sessions: 1, wasPaused: false },
+      reel: { idx: 0, filter: 'All', hint: true, poll: null, pick: null, playing: true, prog: {}, seen: new Set([0]), quizzed: {} },
+      kick: { step: 0, results: [], opened: {}, notes: '', away: null },
+      restNudge: true, restFrom: null
+    };
+  }
+  S = fresh();
+
+  const $ = id => document.getElementById(id);
+  const view = $('view'), layer = $('layer');
+
+  /* ---------- Chrome: status bar, trip bar, navbar ---------- */
+  function clockText() {
+    const travelled = S.stage === 0 ? STAGES[0].stops - S.stopsLeft : STAGES[0].stops + (STAGES[1].stops - S.stopsLeft);
+    const m = S.phase === 'pre' ? 4 : 10 + travelled * 5;
+    return `${8 + Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+  }
+  function renderChrome() {
+    $('clock').textContent = clockText();
+    const TITLES = { plan: S.phase === 'pre' ? ['plan', "Today's commute"] : ['plan', 'Your plan'], podcast: ['podcast', 'Podcast'], reels: ['reels', 'Lecture reels'],
+      quiz: ['quiz', 'Quick quiz'], welcome: ['plan', 'Welcome back'], kick: ['kick', 'Assignment kickstarter'], rest: ['moon', 'Rest mode'], done: ['check', 'Trip complete'] };
+    const [ti, tt] = TITLES[S.view] || TITLES.plan;
+    $('appbar').innerHTML = `${ic(ti)}<h2>${tt}</h2>`;
+    const off = S.offline === 'ready' ? `<span class="pill-off">${ic('download')}Offline ready</span>` : `<span class="pill-off">${ic('download')}Saving…</span>`;
+    const sig = S.signal ? ic('signal') : ic('nosignal');
+    $('statusRight').innerHTML = (S.signal ? off : `<span class="pill-off lost">${ic('nosignal')}No signal</span>`) + `<span aria-label="${S.signal ? 'Signal' : 'No signal'}">${sig}</span>`;
+
+    const tb = $('tripbar');
+    if (S.phase === 'pre') {
+      tb.innerHTML = `<span class="line-dot">${ic('clock', 'style="width:16px;height:16px"')}</span><span class="txt"><b>Leave by 8:10</b><span>Finch → St George · Line 1, then Line 2</span></span>`;
+    } else if (S.phase === 'ended') {
+      tb.innerHTML = `<span class="line-dot">${ic('check', 'style="width:16px;height:16px"')}</span><span class="txt"><b>Arrived at St George</b><span>Trip saved</span></span>`;
+    } else {
+      const st = STAGES[S.stage];
+      const travelled = st.stops - S.stopsLeft;
+      const bars = Array.from({ length: st.stops }, (_, i) => `<i class="${i < travelled ? 'on' : ''}"></i>`).join('');
+      const label = S.stopsLeft === 1 ? `${st.to} is next` : `${S.stopsLeft} stops to ${st.to}`;
+      const then = S.stage === 0 ? 'then Line 2 to St George' : 'last leg';
+      tb.innerHTML = `<span class="line-dot">${st.line}</span><span class="txt"><b>${label}</b><span>${st.name} · ${then}</span><span class="stops">${bars}</span></span>`;
+    }
+
+    const cur = S.view === 'plan' || S.view === 'done' ? 'plan' : null;
+    const endDisabled = S.phase !== 'trip';
+    $('navbar').innerHTML = `
+      <button class="navbtn" data-act="navPlan" ${cur === 'plan' ? 'aria-current="page"' : ''} type="button">${ic('plan')}Plan</button>
+      <button class="navbtn" data-act="navMode" ${S.layer && S.layer.type === 'mode' ? 'aria-current="page"' : ''} type="button">${ic('mode')}Mode</button>
+      <button class="navbtn" data-act="navEnd" ${endDisabled ? 'aria-disabled="true" title="Start your trip first"' : ''} type="button">${ic('end')}End trip</button>`;
+  }
+
+  /* ---------- Views ---------- */
+  const views = {};
+
+  views.plan = () => {
+    if (S.phase === 'pre') return planPre();
+    return planTrip();
+  };
+
+  function totalMins() { return TASKS.filter(t => S.sel[t.id]).reduce((a, t) => a + t.mins, 0); }
+
+  function planPre() {
+    const total = totalMins(), cap = 80, over = total > cap;
+    const n = TASKS.filter(t => S.sel[t.id]).length;
+    const mb = TASKS.filter(t => S.sel[t.id]).reduce((a, t) => a + ({ pod: 22, reel: 31, quiz: 1, kick: 6 }[t.id]), 0);
+    const offline = S.offline === 'ready'
+      ? `<div class="offline">${ic('download')}<div><b>Saved for offline</b><br><span class="muted">Audio, reels and quizzes · ${n} item${n === 1 ? '' : 's'} · ${mb} MB</span></div></div>`
+      : `<div class="offline">${ic('download')}<div style="flex:1"><b>Saving on Wi-Fi…</b><br><span class="muted">Downloading before you leave</span><div class="prog"><i></i></div></div></div>`;
+    return `<div class="pad">
+      <div class="trip-head">
+        <span class="label">Before you leave · Tuesday</span>
+        <div class="when"><span class="mono">8:10 – 9:30</span><span class="muted">1h 20m trip</span></div>
+      </div>
+      <div style="display:grid;gap:8px">
+        <span class="label">Picked from your schedule and Quercus</span>
+        <div class="task-list">${TASKS.map(t => `
+          <button class="task ${S.sel[t.id] ? 'sel' : ''}" data-act="toggleTask" data-arg="${t.id}" role="checkbox" aria-checked="${!!S.sel[t.id]}" type="button">
+            <span class="box">${S.sel[t.id] ? ic('check') : ''}</span>
+            <span><span class="t">${esc(t.title)}</span><span class="c" style="display:block">${esc(t.course)}</span>
+              <span class="tags"><span class="tag time">${t.mins} min</span>${t.tags.map(([k, v]) => `<span class="tag ${k}">${v}</span>`).join('')}</span></span>
+            <span class="kind" title="${KIND_LABEL[t.kind]}">${ic(t.kind)}</span>
+          </button>`).join('')}
+        </div>
+      </div>
+      <div class="budget">
+        <div class="lbl"><span>${fmtMins(total)} planned</span><span>${over ? 'More than this ride' : fmtMins(cap - total) + ' free'}</span></div>
+        <div class="bar ${over ? 'over' : ''}"><i style="width:${Math.min(100, total / cap * 100)}%"></i></div>
+      </div>
+      ${offline}
+      <div style="display:grid;gap:8px">
+        <button class="btn block" data-act="startTrip" ${n === 0 ? 'disabled' : ''} type="button">${ic('arrow')}Start trip</button>
+        <button class="btn rest block" data-act="restRide" type="button">${ic('moon')}Rest this ride</button>
+      </div>
+    </div>`;
+  }
+  function fmtMins(m) { return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60 ? (m % 60) + 'm' : ''}`.trim() : `${m} min`; }
+
+  function taskDetail(t) {
+    const st = S.status[t.id];
+    if (t.id === 'pod') return st === 'todo' ? '45 min · hands-free' : `${fmt(S.pod.t)} of ${fmt(POD.dur)}`;
+    if (t.id === 'quiz') return S.quiz.paused ? `Saved at card ${S.quiz.card + 1} of 5` : st === 'done' ? `${quizScore()}/5 correct` : `${S.quiz.card} of 5 answered`;
+    if (t.id === 'reel') return `${S.reel.seen.size} of ${REELS.length} watched`;
+    if (t.id === 'kick') return st === 'todo' ? '4 steps' : `Step ${Math.min(S.kick.step + 1, 4)} of 4`;
+    return '';
+  }
+  function chip(st) {
+    return { todo: `<span class="status-chip todo">Not started</span>`, active: `<span class="status-chip active">In progress</span>`, done: `<span class="status-chip done">${ic('check')}Done</span>` }[st];
+  }
+  function planTrip() {
+    const picked = TASKS.filter(t => S.sel[t.id]);
+    const others = TASKS.filter(t => !S.sel[t.id]);
+    const left = picked.filter(t => S.status[t.id] !== 'done').length;
+    const row = t => `
+      <button class="task" data-act="openTask" data-arg="${t.id}" type="button" style="grid-template-columns:34px 1fr auto">
+        <span class="kind">${ic(t.kind)}</span>
+        <span><span class="t">${esc(t.title)}</span><span class="c" style="display:block;margin:0">${taskDetail(t)}</span></span>
+        ${chip(S.status[t.id])}
+      </button>`;
+    return `<div class="pad">
+      <div class="trip-head">
+        <span class="label">Your plan</span>
+        <h2 class="h-screen">${left ? `${left} thing${left === 1 ? '' : 's'} left for this ride` : 'Plan finished'}</h2>
+      </div>
+      <div class="task-list">${picked.map(row).join('')}</div>
+      ${S.flagged.length ? `<div class="feedback bad">${ic('flag')}<span><b>${S.flagged.length} topic${S.flagged.length === 1 ? '' : 's'} flagged to revisit</b><br>${S.flagged.map(f => esc(f.topic)).join(', ')}</span></div>` : ''}
+      ${others.length ? `<div style="display:grid;gap:8px"><span class="label">Also saved offline</span><div class="task-list">${others.map(row).join('')}</div></div>` : ''}
+      <button class="btn rest block" data-act="restRide" type="button">${ic('moon')}Rest for a while</button>
+    </div>`;
+  }
+
+  /* ----- Podcast ----- */
+  const WAVE = Array.from({ length: 46 }, (_, i) => 20 + Math.round(Math.abs(Math.sin(i * 1.7) * 55 + Math.sin(i * .45) * 25)));
+  views.podcast = () => {
+    const p = S.pod;
+    if (p.stage === 'finished') return podFinished();
+    const pr = p.active >= 0 ? POD.prompts[p.active] : null;
+    let card = '';
+    if (pr) card = recallCard(pr);
+    return `<div class="pad ${p.playing ? 'playing' : ''}" id="podRoot">
+      ${pr ? '' : `<div class="pc-art"><span class="ring"></span>${ic('podcast')}</div>`}
+      <div class="pc-title"><h2>${POD.title}</h2><span class="muted small">${POD.course} · ${p.count} recall prompts</span></div>
+      <div>
+        <div class="wave" id="wave">${WAVE.map(h => `<i style="height:${h}%"></i>`).join('')}</div>
+        <div class="marks">${POD.prompts.map((q, i) => `<i class="${p.results[i] === 'correct' ? 'done' : ''}" style="left:${q.at / POD.dur * 100}%" title="Recall prompt"></i>`).join('')}</div>
+        <div class="scrub mono"><span id="pcT">${fmt(p.t)}</span><span>-${fmt(POD.dur - p.t)}</span></div>
+      </div>
+      ${card || `<div class="caption"><span class="label">Now covering</span><span id="pcCap">${captionAt(p.t)}</span></div>`}
+      ${pr ? '' : `<div class="controls">
+        <button class="ctl" data-act="pcBack" aria-label="Back 15 seconds" type="button">${ic('back15')}</button>
+        <button class="ctl main" data-act="pcToggle" aria-label="${p.playing ? 'Pause' : 'Play'}" type="button">${ic(p.playing ? 'pause' : 'play')}</button>
+        <button class="ctl" data-act="pcFwd" aria-label="Forward 15 seconds" type="button">${ic('fwd15')}</button>
+      </div>`}
+    </div>`;
+  };
+  function captionAt(t) { let c = POD.captions[0][1]; for (const [at, txt] of POD.captions) if (t >= at) c = txt; return c; }
+  function recallCard(pr) {
+    const st = S.pod.stage;
+    if (st === 'prompt') return `<div class="recall">
+        <span class="badge flag">${ic('pause')}Quick recall · paused</span>
+        <div class="q">${pr.q}</div>
+        <button class="btn block" data-act="pcListen" type="button">${ic('mic')}Answer out loud</button>
+        <div class="row"><button class="btn alt" data-act="pcReveal" type="button">Reveal</button><button class="btn alt" data-act="pcSkip" type="button">Skip</button></div>
+      </div>`;
+    if (st === 'listening') return `<div class="recall">
+        <div class="listening"><span class="mic-dot">${ic('mic')}</span><div><b>Listening…</b></div></div>
+        <div class="q" style="font-size:17px">${pr.q}</div>
+        <div class="demo-note">Prototype only: choose what the student says.
+          <div class="row" style="margin-top:8px"><button class="btn sm" data-act="pcSaid" data-arg="right" type="button">"${esc(pr.a[0])}…"</button><button class="btn sm alt" data-act="pcSaid" data-arg="unsure" type="button">"Umm… not sure"</button></div>
+        </div>
+      </div>`;
+    if (st === 'correct') return `<div class="recall" style="border-color:var(--accent)">
+        <span class="badge good">${ic('check')}That's it!</span>
+        <div>${esc(pr.note)}</div>
+        <div class="row" style="align-items:center"><span class="muted small" id="pcCount" style="flex:1">Resuming in 3…</span><button class="btn sm" data-act="pcResume" type="button">${ic('play')}Resume now</button></div>
+      </div>`;
+    if (st === 'flagged') return `<div class="recall">
+        <span class="badge flag">${ic('flag')}Flagged to revisit</span>
+        <div class="q" style="font-size:18px">Replaying the last 30 seconds on ${esc(pr.topic.toLowerCase())}…</div>
+        <div class="row" style="align-items:center"><span class="muted small" style="flex:1">${ic('replay', 'style="width:16px;height:16px;vertical-align:-3px"')} Rewinding to ${fmt(Math.max(0, pr.at - 30))}</span><button class="btn sm alt" data-act="pcResume" type="button">Continue</button></div>
+      </div>`;
+    if (st === 'reveal') return `<div class="recall">
+        <span class="badge flag">Answer</span>
+        <div class="q" style="font-size:17px">${pr.q}</div>
+        <div class="answer">${pr.a.length > 1 ? `<ul>${pr.a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : esc(pr.a[0])}</div>
+        <span class="small muted">Did you know it?</span>
+        <div class="row"><button class="btn" data-act="pcGotIt" type="button">${ic('check')}I knew it</button><button class="btn flagged" data-act="pcFlag" type="button">${ic('flag')}Flag for later</button></div>
+      </div>`;
+    return '';
+  }
+  function podFinished() {
+    const p = S.pod;
+    const miss = POD.prompts.map((q, i) => ({ q, i })).filter(({ i }) => p.results[i] !== 'correct');
+    if (p.list) {
+      const items = p.list === 'mistakes' ? miss : POD.prompts.map((q, i) => ({ q, i }));
+      return `<div class="pad">
+        <span class="label">${p.list === 'mistakes' ? 'Revisit mistakes' : 'Recall prompts'}</span>
+        ${items.length ? items.map(({ q, i }) => `<div class="recall" style="border-width:1.5px;border-color:var(--line)">
+          ${p.results[i] === 'correct' ? `<span class="badge good">${ic('check')}Got it</span>` : `<span class="badge flag">${ic('flag')}${p.results[i] === 'skipped' ? 'Skipped' : 'Flagged'}</span>`}
+          <div class="q" style="font-size:17px">${q.q}</div><div class="answer">${esc(q.note)}</div>
+          <button class="btn sm alt" data-act="pcReplayAt" data-arg="${i}" type="button">${ic('replay')}Replay this part</button></div>`).join('') : `<p class="muted">No mistakes to revisit.</p>`}
+        <button class="btn alt block" data-act="pcList" data-arg="" type="button">Back to summary</button>
+      </div>`;
+    }
+    return `<div class="center"><div class="stack">
+      <span class="big-icon">${ic('check')}</span>
+      <h2 class="h-screen">Podcast finished</h2>
+      <span class="muted">${POD.title} · ${POD.prompts.length - miss.length} of ${POD.prompts.length} recalled</span>
+      <button class="btn block" data-act="pcList" data-arg="all" type="button">1. Recall prompts (${POD.prompts.length})</button>
+      <button class="btn flagged block" data-act="pcList" data-arg="mistakes" type="button">2. Revisit mistakes (${miss.length})</button>
+      <button class="btn alt block" data-act="navPlan" type="button">Back to plan</button>
+    </div></div>`;
+  }
+
+  /* ----- Quick quiz ----- */
+  function quizScore() { return S.quiz.picks.filter((p, i) => p === QUIZ.cards[i].a).length; }
+  function optsHTML(card, pick, act) {
+    return `<div class="opts">${card.o.map((o, i) => {
+      let cls = '', mark = '';
+      if (pick != null) {
+        if (i === card.a) { cls = 'right'; mark = `<span class="mark">${ic('check')}${i === pick ? 'Correct' : 'Answer'}</span>`; }
+        else if (i === pick) { cls = 'wrong'; mark = `<span class="mark">${ic('x')}Your pick</span>`; }
+      }
+      return `<button class="opt ${cls}" data-act="${act}" data-arg="${i}" ${pick != null ? 'disabled' : ''} type="button"><span class="key">${'ABC'[i]}</span>${esc(o)}${mark}</button>`;
+    }).join('')}</div>`;
+  }
+  views.quiz = () => {
+    const q = S.quiz;
+    if (q.paused) return `<div class="center"><div class="stack">
+        <span class="big-icon" style="background:var(--surface-2);color:var(--accent)">${ic('pause')}</span>
+        <h2 class="h-screen" style="color:var(--accent)">Saved at card ${q.card + 1} of 5</h2>
+        <span class="muted">${QUIZ.title}</span>
+        <button class="btn block" data-act="qzResume" data-arg="now" type="button">${ic('play')}Resume now</button>
+        <button class="btn alt block" data-act="navPlan" type="button">Back to plan</button>
+      </div></div>`;
+    if (q.card >= QUIZ.cards.length) {
+      const wrong = QUIZ.cards.map((c, i) => ({ c, i })).filter(({ c, i }) => q.picks[i] !== c.a);
+      return `<div class="center"><div class="stack">
+        <span class="big-icon">${ic('check')}</span>
+        <h2 class="h-screen" style="color:var(--accent)">All done!</h2>
+        <span class="muted">${quizScore()} of 5 correct · finished across ${q.sessions} session${q.sessions === 1 ? '' : 's'}</span>
+        ${wrong.length ? `<div class="feedback bad" style="text-align:left;width:100%">${ic('flag')}<span><b>Flagged for review</b><br>${wrong.map(({ c }) => esc(c.q)).join('<br>')}</span></div>` : ''}
+        <button class="btn block" data-act="navPlan" type="button">Back to plan</button>
+      </div></div>`;
+    }
+    const card = QUIZ.cards[q.card], pick = q.picks[q.card];
+    const fb = pick == null ? '' : pick === card.a
+      ? `<div class="feedback good">${ic('check')}<span><b>Correct.</b> ${esc(card.why)}</span></div>`
+      : `<div class="feedback bad">${ic('flag')}<span><b>Not quite. Flagged for review.</b> ${esc(card.why)}</span></div>`;
+    return `<div class="pad">
+      <div class="card-count"><span class="label">Quick quiz · card ${q.card + 1} of 5</span><span class="dots">${QUIZ.cards.map((_, i) => `<i class="${i <= q.card ? 'on' : ''}"></i>`).join('')}</span></div>
+      <h2 class="h-screen" style="color:var(--accent)">${esc(card.q)}</h2>
+      ${optsHTML(card, pick, 'qzPick')}
+      ${fb}
+      <div class="row">
+        <button class="btn alt" data-act="qzPause" type="button">${ic('pause')}Pause</button>
+        ${pick != null ? `<button class="btn" data-act="qzNext" type="button">${q.card === 4 ? 'Finish' : 'Next card'}${ic('arrow')}</button>` : ''}
+      </div>
+    </div>`;
+  };
+
+  views.welcome = () => `<div class="pad" style="min-height:100%;align-content:center">
+      <span class="label">Welcome back</span>
+      <h2 class="h-screen">You're on ${STAGES[S.stage].name} now</h2>
+      <button class="resume-card" data-act="qzResume" type="button">
+        <span class="big">${ic('play')}Resume</span>
+        <span>${QUIZ.title}</span>
+        <span style="opacity:.85">Card ${S.quiz.card + 1} of 5 · about ${Math.max(1, 5 - S.quiz.card)} min left</span>
+      </button>
+      <button class="btn alt block" data-act="navMode" type="button">Do something else</button>
+    </div>`;
+
+  /* ----- Reels ----- */
+  function reelList() { return REELS.map((r, i) => ({ ...r, i })).filter(r => S.reel.filter === 'All' || r.topic === S.reel.filter); }
+  views.reels = () => {
+    const list = reelList(), R = S.reel;
+    const topics = ['All', 'MAC', 'ARP', 'Switching'];
+    return `<div class="reels-wrap">
+      <div class="reels" id="reels">${list.map((r, k) => `
+        <article class="reel" data-k="${k}" data-act="rlTap">
+          <div class="reel-prog"><i id="rp${r.i}" style="width:${(R.prog[r.i] || 0) * 100}%"></i></div>
+          <div class="r-topic">${r.topic} · ${fmt(r.dur)}</div>
+          <div class="r-visual"><div class="r-big">${r.big}</div><pre class="r-code">${esc(r.code)}</pre></div>
+          <div class="r-cap"><p><b>${esc(r.title)}</b><br>${esc(r.cap)}</p>
+            ${r.quiz ? `<button class="btn sm quiz-btn ${R.quizzed[r.i] ? '' : (R.prog[r.i] >= 1 ? 'ready' : '')}" data-act="rlQuiz" data-arg="${r.i}" type="button">${ic('quiz')}${R.quizzed[r.i] ? 'Quiz done · retake' : 'Take the quick quiz'}</button>` : ''}
+            <span class="r-next">${k < list.length - 1 ? `${ic('up')}Swipe up · next: ${esc(list[k + 1].title)}` : `${ic('check')}Last reel in this set`}</span>
+          </div>
+        </article>`).join('')}
+      </div>
+      <div class="reel-top">
+        <div class="chips" role="group" aria-label="Filter by topic">${topics.map(t => `<button class="chip" data-act="rlFilter" data-arg="${t}" aria-pressed="${R.filter === t}" type="button">${t}</button>`).join('')}</div>
+        <span class="counter" id="rlCount"></span>
+      </div>
+      <div class="rail">
+        <button data-act="rlPrev" id="rlPrev" aria-label="Previous reel" type="button">${ic('up')}</button>
+        <span class="left-n" id="rlLeft"></span>
+        <button data-act="rlNext" id="rlNext" aria-label="Next reel" type="button">${ic('down')}</button>
+      </div>
+      <div id="rlPaused"></div>
+      ${R.hint ? `<div class="swipe-cue"><div class="stack">
+          <div class="chev">${ic('up')}${ic('up')}</div>
+          <h3 style="font-size:22px">Swipe up for the next reel</h3>
+          <span style="color:var(--reel-dim)">or use the arrows</span>
+          <button class="btn" style="background:var(--reel-ink);color:var(--reel-bg)" data-act="rlHint" type="button">Got it</button>
+        </div></div>` : ''}
+      ${R.poll != null ? pollHTML() : ''}
+    </div>`;
+  };
+  function pollHTML() {
+    const r = REELS[S.reel.poll], pick = S.reel.pick;
+    const fb = pick == null ? '' : pick === r.quiz.a
+      ? `<div class="feedback good">${ic('check')}<span><b>Correct.</b> Nice recall.</span></div>`
+      : `<div class="feedback bad">${ic('flag')}<span><b>Not quite.</b> Flagged so you can rewatch "${esc(r.title)}" later.</span></div>`;
+    return `<div class="poll" role="dialog" aria-label="Quick quiz">
+      <span class="label">Quick quiz · ${r.topic}</span>
+      <div class="q">${esc(r.quiz.q)}</div>
+      ${optsHTML(r.quiz, pick, 'rlPick')}
+      ${fb}
+      <div class="row"><button class="btn ${pick == null ? 'alt' : ''}" data-act="rlExitQuiz" type="button">${pick == null ? 'Not now' : 'Exit quiz'}</button>
+      ${pick != null ? `<button class="btn alt" data-act="rlExitNext" type="button">Next reel${ic('down')}</button>` : ''}</div>
+    </div>`;
+  }
+  function reelCurrentK() { const el = $('reels'); return el ? Math.round(el.scrollTop / el.clientHeight) : 0; }
+  function updateReelChrome() {
+    const list = reelList(); if (!$('rlCount')) return;
+    const k = Math.min(reelCurrentK(), list.length - 1);
+    S.reel.idx = list[k] ? list[k].i : 0;
+    S.reel.seen.add(S.reel.idx);
+    const left = list.length - 1 - k;
+    const secs = list.slice(k + 1).reduce((a, r) => a + r.dur, 0);
+    $('rlCount').textContent = `${k + 1} of ${list.length}`;
+    $('rlLeft').innerHTML = left ? `${left} left<br>~${Math.max(1, Math.round(secs / 60))} min` : 'Last<br>one';
+    $('rlPrev').disabled = k === 0;
+    $('rlNext').disabled = k >= list.length - 1;
+    $('rlPaused').innerHTML = S.reel.playing ? '' : `<span class="paused-tag">${ic('play')}</span>`;
+    if (S.reel.seen.size === REELS.length && S.status.reel !== 'done') { S.status.reel = 'done'; showToast('All 6 reels watched'); }
+  }
+  function scrollReel(k) { const el = $('reels'); if (el) el.scrollTo({ top: k * el.clientHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+
+  /* ----- Kickstarter ----- */
+  views.kick = () => {
+    const K = S.kick;
+    if (K.step >= KICK.steps.length) return kickSummary();
+    const s = KICK.steps[K.step];
+    const dots = KICK.steps.map((_, i) => `<i class="${K.results[i] === 'done' ? 'done' : K.results[i] === 'skipped' ? 'skip' : i === K.step ? 'now' : ''}"></i>`).join('');
+    return `<div class="pad">
+      <div style="display:grid;gap:4px">
+        <span class="label">${KICK.course} · ${KICK.due}</span>
+        <h2 style="font-size:20px">${KICK.title}</h2>
+      </div>
+      <div style="display:grid;gap:6px"><div class="steps">${dots}</div><span class="small muted"><b style="color:var(--ink)">Step ${K.step + 1} of ${KICK.steps.length}</b>${K.step === 0 ? ' · your first step' : ''}</span></div>
+      <div class="step-card"><div class="s-title">${esc(s.t)}</div></div>
+      ${s.res.length ? `<div class="res">${s.res.map((r, i) => `
+        <button class="res-btn ${K.opened[K.step + ':' + i] ? 'opened' : ''}" data-act="kkOpen" data-arg="${i}" type="button">
+          ${ic(r.app === 'reels' ? 'reels' : 'ext')}<span><b>${esc(r.name)}</b><span>${esc(r.where)}</span></span>
+          ${K.opened[K.step + ':' + i] ? `<span class="seen">Opened</span>` : ''}
+        </button>`).join('')}</div>` : ''}
+      ${s.notes ? `<label class="small" for="kkNotes"><b>Your approach</b></label><textarea id="kkNotes" placeholder="e.g. Watch ARP replies, keep a table of IP → MAC, warn when a known IP suddenly maps to a new MAC.">${esc(K.notes)}</textarea>` : ''}
+      <button class="btn block" data-act="kkDone" type="button">${ic('check')}${K.step === KICK.steps.length - 1 ? 'Done, finish' : 'Done, next step'}</button>
+      <div class="row">
+        <button class="btn alt" data-act="kkBack" ${K.step === 0 ? 'disabled' : ''} type="button">Back</button>
+        <button class="btn alt" data-act="kkSkip" type="button">Skip step</button>
+      </div>
+    </div>`;
+  };
+  function kickSummary() {
+    const K = S.kick;
+    const done = KICK.steps.filter((_, i) => K.results[i] === 'done');
+    const skipped = KICK.steps.filter((_, i) => K.results[i] !== 'done');
+    return `<div class="pad">
+      <div class="big-icon" style="justify-self:center">${ic('check')}</div>
+      <h2 class="h-screen" style="text-align:center">All done! You've started A2.</h2>
+      <div style="display:grid;gap:8px"><span class="label">Done this session</span>
+        <ul class="sum-list">${done.length ? done.map(s => `<li class="ok">${ic('check')}${esc(s.t)}</li>`).join('') : '<li class="left muted">Nothing marked done</li>'}</ul></div>
+      <div style="display:grid;gap:8px"><span class="label">Left for later</span>
+        <ul class="sum-list">${skipped.map(s => `<li class="fl">${ic('flag')}Skipped: ${esc(s.t)}</li>`).join('')}${KICK.after.map(a => `<li class="left">${ic('arrow')}${esc(a)}</li>`).join('')}</ul></div>
+      ${K.notes ? `<div class="answer small"><b>Your approach (saved)</b><br>${esc(K.notes)}</div>` : ''}
+      <button class="btn block" data-act="navPlan" type="button">Back to plan</button>
+    </div>`;
+  }
+
+  /* ----- Rest ----- */
+  views.rest = () => `<div class="rest-view"><div class="stack">
+      <span class="moon">${ic('moon')}</span>
+      <span class="badge rest">Rest mode</span>
+      <h2>Enjoy your break</h2>
+      <span class="muted">Your place is saved.</span>
+      <button class="toggle" role="switch" aria-checked="${S.restNudge}" data-act="restNudge" type="button"><span class="sw"></span><span>Nudge me one stop before ${STAGES[S.stage].to}</span></button>
+      <button class="btn rest" style="background:var(--rest);color:var(--rest-soft)" data-act="restBack" type="button">${ic('play')}Back to studying</button>
+    </div></div>`;
+
+  /* ----- End-of-trip summary ----- */
+  views.done = () => {
+    const picked = TASKS.filter(t => S.sel[t.id]);
+    const done = TASKS.filter(t => S.status[t.id] === 'done');
+    const left = picked.filter(t => S.status[t.id] !== 'done');
+    return `<div class="pad">
+      <div class="big-icon" style="justify-self:center">${ic('check')}</div>
+      <div style="text-align:center;display:grid;gap:4px"><h2 class="h-screen">Trip complete</h2><span class="muted">${done.length ? `You got through ${done.length} thing${done.length === 1 ? '' : 's'} today.` : 'You took this ride to rest. That counts.'}</span></div>
+      <div style="display:grid;gap:8px"><span class="label">Done</span><ul class="sum-list">${done.length ? done.map(t => `<li class="ok">${ic('check')}${esc(t.title)}</li>`).join('') : '<li class="left muted">Nothing this time</li>'}</ul></div>
+      ${left.length ? `<div style="display:grid;gap:8px"><span class="label">Saved for your next ride</span><ul class="sum-list">${left.map(t => `<li class="left">${ic('arrow')}${esc(t.title)} · ${taskDetail(t)}</li>`).join('')}</ul></div>` : ''}
+      ${S.flagged.length ? `<div style="display:grid;gap:8px"><span class="label">Flagged to revisit</span><ul class="sum-list">${S.flagged.map(f => `<li class="fl">${ic('flag')}${esc(f.topic)} <span class="muted">· ${f.src}</span></li>`).join('')}</ul></div>` : ''}
+      <button class="btn block" data-act="demoReset" type="button">Plan tomorrow's trip</button>
+    </div>`;
+  };
+
+  /* ---------- Layer: sheets, popups, banners, toasts ---------- */
+  function renderLayer() {
+    let h = '';
+    const L = S.layer;
+    if (L && L.type === 'mode') {
+      const m = (k, label, sub, icon, cls = '') => `<button class="mode-btn ${cls}" data-act="pickMode" data-arg="${k}" type="button"><span class="ic">${ic(icon)}</span><span><b>${label}</b><span>${sub}</span></span>${ic('up', 'class="go"')}</button>`;
+      h += `<div class="scrim" data-act="closeLayer"></div><div class="sheet" role="dialog" aria-label="Choose a mode">
+        <span class="grab"></span><h3>Choose a mode</h3>
+        ${m('podcast', 'Lecture podcast', 'Hands-free · good when standing', 'podcast')}
+        ${m('reels', 'Lecture reels', 'One hand · short hops between stops', 'reels')}
+        ${m('quiz', 'Quick quiz', '5 cards · about 5 minutes', 'quiz')}
+        ${m('kick', 'Assignment kickstarter', 'Best when seated on a longer ride', 'kick')}
+        ${m('rest', 'Rest', 'Pause everything and take a break', 'moon', 'rest')}
+        <button class="btn alt block" data-act="closeLayer" type="button">Close</button>
+      </div>`;
+    }
+    if (L && L.type === 'end') {
+      const left = TASKS.filter(t => S.sel[t.id] && S.status[t.id] !== 'done');
+      h += `<div class="scrim" data-act="closeLayer"></div><div class="popup" role="dialog" aria-label="End trip">
+        <h3>End this trip?</h3>
+        <span class="muted">${left.length ? `${left.length} task${left.length === 1 ? '' : 's'} not finished. Your progress is saved for the next ride.` : 'Everything in your plan is done.'}</span>
+        <div class="row"><button class="btn alt" data-act="closeLayer" type="button">Keep going</button><button class="btn" data-act="endTrip" type="button">End trip</button></div>
+      </div>`;
+    }
+    if (L && L.type === 'external') {
+      const r = L.res;
+      h += `<div class="external" role="dialog" aria-label="${esc(r.app)}">
+        <div class="ext-bar"><span class="label">Outside the app · simulated</span><b>${esc(r.app)}</b><span class="small muted">${esc(r.name)}</span></div>
+        <div class="ext-body">
+          <div class="skel" style="width:70%"></div><div class="skel"></div><div class="skel" style="width:85%"></div><div class="skel" style="width:60%"></div>
+          <div class="skel" style="width:90%;margin-top:12px"></div><div class="skel" style="width:75%"></div>
+        </div>
+      </div>`;
+    }
+    if (L && L.type === 'return') {
+      const s = KICK.steps[S.kick.step];
+      h += `<div class="scrim"></div><div class="popup" role="dialog" aria-label="Return to your plan">
+        <span class="badge good" style="justify-self:start">${ic('plan')}Return to your plan</span>
+        <h3>Welcome back</h3>
+        <span class="muted">You were on <b style="color:var(--ink)">step ${S.kick.step + 1} of ${KICK.steps.length}</b>: ${esc(s.t)}</span>
+        <div class="row"><button class="btn alt" data-act="navPlan" type="button">See plan</button><button class="btn" data-act="closeLayer" type="button">Continue step</button></div>
+      </div>`;
+    }
+    if (S.banner) h += bannerHTML(S.banner);
+    if (S.toast) h += `<div class="toast" role="status">${esc(S.toast)}</div>`;
+    layer.innerHTML = h;
+  }
+  function bannerHTML(b) {
+    if (b === 'delay') {
+      const fits = TASKS.filter(t => t.mins <= 25 && S.status[t.id] !== 'done');
+      return `<div class="banner" role="alert"><div class="top">${ic('bell')}<div><b>25 min delay on ${STAGES[S.stage].name}</b><br><span class="small muted">Fits in the wait: ${fits.map(t => `${esc(t.title)} (${t.mins} min)`).join(', ')}</span></div><button class="x" data-act="closeBanner" aria-label="Dismiss" type="button">${ic('x')}</button></div>
+        <div class="row"><button class="btn sm" data-act="pickMode" data-arg="${fits[0] ? fits[0].kind : 'quiz'}" type="button">Start ${fits[0] ? KIND_LABEL[fits[0].kind].toLowerCase() : 'quiz'}</button><button class="btn sm rest" data-act="restRide" type="button">${ic('moon')}Rest</button></div></div>`;
+    }
+    if (b === 'stopnext') {
+      const st = STAGES[S.stage], transfer = S.stage === 0;
+      const active = ['quiz', 'podcast', 'reels', 'kick'].includes(S.view);
+      return `<div class="banner" role="alert"><div class="top">${ic('bell')}<div><b>${transfer ? 'Your transfer is next' : 'Your stop is next'}</b><br><span class="small muted">${st.to}${transfer ? ' · change to Line 2' : ''}. ${active ? 'Pause now and pick up where you left off.' : 'Your progress is saved.'}</span></div><button class="x" data-act="closeBanner" aria-label="Dismiss" type="button">${ic('x')}</button></div>
+        ${active ? `<div class="row"><button class="btn sm" data-act="pauseSave" type="button">${ic('pause')}Pause and save</button></div>` : ''}</div>`;
+    }
+    if (b === 'signal') return `<div class="banner" role="status" style="border-color:var(--accent)"><div class="top">${ic('nosignal')}<div><b>Signal lost. Nothing stops.</b><br><span class="small muted">Your audio, reels and quizzes are saved on this phone.</span></div><button class="x" data-act="closeBanner" aria-label="Dismiss" type="button">${ic('x')}</button></div></div>`;
+    if (b === 'remind') return `<div class="banner" role="alert" style="border-color:var(--accent)"><div class="top">${ic('bell')}<div><b>Commuter Study</b><br><span class="small muted">Ready for step ${S.kick.step + 1}? Tap to return to your plan.</span></div></div>
+        <div class="row"><button class="btn sm" data-act="kkCome" type="button">Return to the app</button></div></div>`;
+    return '';
+  }
+  let toastT;
+  function showToast(t) { S.toast = t; renderLayer(); clearTimeout(toastT); toastT = setTimeout(() => { S.toast = null; renderLayer(); }, 2200); }
+
+  /* ---------- Render ---------- */
+  function render() {
+    view.innerHTML = (views[S.view] || views.plan)();
+    view.scrollTop = 0;
+    renderChrome(); renderLayer();
+    if (S.view === 'podcast') paintPod();
+    if (S.view === 'reels') {
+      const el = $('reels');
+      const list = reelList(); const k = Math.max(0, list.findIndex(r => r.i === S.reel.idx));
+      el.scrollTop = k * el.clientHeight;
+      el.addEventListener('scroll', () => { clearTimeout(el._t); el._t = setTimeout(updateReelChrome, 80); });
+      updateReelChrome();
+    }
+    const ta = $('kkNotes'); if (ta) ta.addEventListener('input', e => { S.kick.notes = e.target.value; });
+  }
+  function go(v) {
+    if (S.view === 'podcast' && v !== 'podcast') S.pod.playing = false;
+    S.prevView = S.view; S.view = v; S.layer = null; render();
+  }
+
+  /* ---------- Podcast engine ---------- */
+  const SPEED = 6;
+  function paintPod() {
+    const p = S.pod, frac = p.t / POD.dur;
+    const w = $('wave'); if (!w) return;
+    [...w.children].forEach((b, i) => b.classList.toggle('on', i / w.children.length < frac));
+    if ($('pcT')) { $('pcT').textContent = fmt(p.t); $('pcT').nextElementSibling.textContent = '-' + fmt(POD.dur - p.t); }
+    if ($('pcCap')) $('pcCap').textContent = captionAt(p.t);
+  }
+  let countT;
+  function podTick() {
+    const p = S.pod;
+    if (!p.playing || S.view !== 'podcast') return;
+    const prev = p.t; p.t = Math.min(POD.dur, p.t + SPEED * 0.25);
+    const hit = POD.prompts.findIndex((q, i) => prev < q.at && p.t >= q.at && !p.results[i]);
+    if (hit >= 0) { p.t = POD.prompts[hit].at; p.playing = false; p.active = hit; p.stage = 'prompt'; render(); return; }
+    if (p.t >= POD.dur) { p.playing = false; p.stage = 'finished'; S.status.pod = 'done'; render(); return; }
+    paintPod();
+  }
+  setInterval(podTick, 250);
+  function podResume() {
+    clearInterval(countT);
+    const p = S.pod; p.active = -1; p.stage = 'play'; p.playing = true; render();
+  }
+  function flagTopic(topic, src) { if (!S.flagged.some(f => f.topic === topic)) S.flagged.push({ topic, src }); }
+
+  /* ---------- Reel playback ---------- */
+  setInterval(() => {
+    if (S.view !== 'reels' || S.reel.hint || S.reel.poll != null || !S.reel.playing || S.layer) return;
+    const r = REELS[S.reel.idx]; if (!r) return;
+    const cur = S.reel.prog[r.i] || 0; if (cur >= 1) return;
+    const next = Math.min(1, cur + 0.25 * 4 / r.dur);
+    S.reel.prog[r.i] = next;
+    const bar = $('rp' + r.i); if (bar) bar.style.width = next * 100 + '%';
+    if (next >= 1 && r.quiz && !S.reel.quizzed[r.i]) {
+      const b = document.querySelector(`[data-act="rlQuiz"][data-arg="${r.i}"]`); if (b) b.classList.add('ready');
+    }
+  }, 250);
+
+  /* ---------- Actions ---------- */
+  const A = {
+    toggleTask(id) {
+      S.sel[id] = !S.sel[id];
+      S.offline = 'saving'; render();
+      clearTimeout(A._dl); A._dl = setTimeout(() => { S.offline = 'ready'; if (S.view === 'plan' && S.phase === 'pre') render(); else renderChrome(); }, 1500);
+    },
+    startTrip() { S.phase = 'trip'; go('plan'); showToast('Trip started · everything works offline'); },
+    restRide() {
+      if (S.phase === 'pre') S.phase = 'trip';
+      S.pod.playing = false; S.reel.playing = false; S.banner = null; S.restFrom = S.view === 'rest' ? S.restFrom : S.view; go('rest');
+    },
+    restNudge() { S.restNudge = !S.restNudge; render(); },
+    restBack() { S.reel.playing = true; go(S.restFrom && S.restFrom !== 'rest' && S.restFrom !== 'done' ? S.restFrom : 'plan'); },
+    openTask(id) {
+      const t = TASKS.find(x => x.id === id);
+      A.pickMode(t.kind);
+    },
+    pickMode(kind) {
+      S.banner = null;
+      if (kind === 'rest') return A.restRide();
+      if (S.phase === 'pre') S.phase = 'trip';
+      const id = { podcast: 'pod', reels: 'reel', quiz: 'quiz', kick: 'kick' }[kind];
+      if (S.status[id] === 'todo') S.status[id] = 'active';
+      if (kind === 'quiz' && S.quiz.paused) { /* keep paused screen so the student sees where they are */ }
+      if (kind === 'reels') S.reel.playing = true;
+      go(kind);
+    },
+    navPlan() { S.layer = null; go(S.phase === 'ended' ? 'done' : 'plan'); },
+    navMode() { S.layer = S.layer && S.layer.type === 'mode' ? null : { type: 'mode' }; renderChrome(); renderLayer(); },
+    navEnd() { if (S.phase !== 'trip') { showToast('Start your trip first'); return; } S.layer = { type: 'end' }; renderLayer(); },
+    endTrip() { S.phase = 'ended'; S.pod.playing = false; S.banner = null; go('done'); },
+    closeLayer() { S.layer = null; renderChrome(); renderLayer(); },
+    closeBanner() { S.banner = null; renderLayer(); },
+
+    pcToggle() { const p = S.pod; p.playing = !p.playing; if (p.t >= POD.dur) p.t = 0; render(); },
+    pcBack() { S.pod.t = Math.max(0, S.pod.t - 15); paintPod(); },
+    pcFwd() {
+      const p = S.pod, nt = Math.min(POD.dur - 1, p.t + 15);
+      const hit = POD.prompts.findIndex((q, i) => p.t < q.at && nt >= q.at && !p.results[i]);
+      if (hit >= 0) { p.t = POD.prompts[hit].at; p.playing = false; p.active = hit; p.stage = 'prompt'; render(); } else { p.t = nt; paintPod(); }
+    },
+    pcListen() { S.pod.stage = 'listening'; render(); },
+    pcSaid(arg) { arg === 'right' ? A.pcGotIt() : A.pcFlag(); },
+    pcReveal() { S.pod.stage = 'reveal'; render(); },
+    pcGotIt() {
+      const p = S.pod; p.results[p.active] = 'correct'; p.stage = 'correct'; render();
+      let n = 3; clearInterval(countT);
+      countT = setInterval(() => { n--; const el = $('pcCount'); if (el) el.textContent = `Resuming in ${n}…`; if (n <= 0) podResume(); }, 1000);
+    },
+    pcFlag() {
+      const p = S.pod, pr = POD.prompts[p.active];
+      p.results[p.active] = 'flagged'; flagTopic(pr.topic, 'Podcast'); p.stage = 'flagged'; render();
+      clearInterval(countT);
+      countT = setTimeout(() => { p.t = Math.max(0, pr.at - 30); podResume(); }, 2600);
+    },
+    pcSkip() { const p = S.pod; p.results[p.active] = 'skipped'; podResume(); },
+    pcResume() {
+      const p = S.pod;
+      if (p.stage === 'flagged') p.t = Math.max(0, POD.prompts[p.active].at - 30);
+      podResume();
+    },
+    pcList(arg) { S.pod.list = arg || null; render(); },
+    pcReplayAt(i) { const p = S.pod; p.t = Math.max(0, POD.prompts[+i].at - 30); p.list = null; p.stage = 'play'; p.active = -1; p.playing = true; render(); },
+
+    qzPick(i) {
+      const q = S.quiz, c = QUIZ.cards[q.card]; q.picks[q.card] = +i;
+      if (+i !== c.a) flagTopic(c.q.replace(/[?…]+$/, ''), 'Quick quiz');
+      render();
+    },
+    qzNext() { const q = S.quiz; q.card++; if (q.card >= QUIZ.cards.length) S.status.quiz = 'done'; render(); },
+    qzPause() { S.quiz.paused = true; S.quiz.wasPaused = true; S.banner = null; render(); },
+    qzResume(arg) {
+      const q = S.quiz; if (q.paused && arg !== 'now') q.sessions++;
+      q.paused = false; q.wasPaused = false; go('quiz');
+    },
+
+    rlHint() { S.reel.hint = false; render(); },
+    rlFilter(t) { S.reel.filter = t; const l = reelList(); S.reel.idx = l[0].i; render(); },
+    rlPrev() { scrollReel(Math.max(0, reelCurrentK() - 1)); },
+    rlNext() { scrollReel(reelCurrentK() + 1); },
+    rlTap() {
+      S.reel.playing = !S.reel.playing; updateReelChrome();
+    },
+    rlQuiz(i) { S.reel.poll = +i; S.reel.pick = null; render(); },
+    rlPick(i) {
+      const r = REELS[S.reel.poll]; S.reel.pick = +i; S.reel.quizzed[r.i] = true;
+      if (+i !== r.quiz.a) flagTopic(r.title, 'Reels');
+      render();
+    },
+    rlExitQuiz() { S.reel.poll = null; S.reel.pick = null; render(); },
+    rlExitNext() { A.rlExitQuiz(); setTimeout(A.rlNext, 50); },
+
+    kkOpen(i) {
+      const K = S.kick, r = KICK.steps[K.step].res[+i];
+      K.opened[K.step + ':' + i] = true;
+      if (r.app === 'reels') { const target = REELS.findIndex(x => x.title === 'What does ARP do?'); S.reel.filter = 'All'; S.reel.idx = target; S.reel.hint = false; return A.pickMode('reels'); }
+      S.layer = { type: 'external', res: r }; renderLayer();
+      clearTimeout(A._ext); A._ext = setTimeout(() => { if (S.layer && S.layer.type === 'external') { S.banner = 'remind'; renderLayer(); } }, 2200);
+    },
+    kkCome() { S.banner = null; S.layer = { type: 'return' }; render(); },
+    kkDone() { const K = S.kick; K.results[K.step] = 'done'; K.step++; if (K.step >= KICK.steps.length) S.status.kick = 'done'; render(); },
+    kkSkip() { const K = S.kick; K.results[K.step] = 'skipped'; K.step++; if (K.step >= KICK.steps.length) S.status.kick = 'done'; render(); },
+    kkBack() { const K = S.kick; K.step = Math.max(0, K.step - 1); K.results[K.step] = undefined; render(); },
+
+    pauseSave() {
+      S.banner = null;
+      if (S.view === 'quiz' && S.quiz.card < QUIZ.cards.length) return A.qzPause();
+      S.pod.playing = false; S.reel.playing = false;
+      showToast('Paused. Your place is saved.'); render();
+    },
+
+    demoNextStop() {
+      if (S.phase === 'pre') { S.phase = 'trip'; S.view = 'plan'; }
+      if (S.phase === 'ended') return showToast('Trip already ended');
+      S.stopsLeft--;
+      if (S.stopsLeft === 1) S.banner = 'stopnext';
+      if (S.stopsLeft <= 0) {
+        if (S.stage === 0) {
+          S.stage = 1; S.stopsLeft = STAGES[1].stops; S.banner = null;
+          if (S.quiz.paused) { S.view = 'welcome'; render(); showToast('Transferred to Line 2'); return; }
+          render(); showToast('Transferred to Line 2'); return;
+        }
+        return A.endTrip();
+      }
+      if (S.view === 'rest' && S.restNudge && S.stopsLeft === 1) S.banner = 'stopnext';
+      render();
+    },
+    demoStopNext() {
+      if (S.phase === 'pre') { S.phase = 'trip'; S.view = 'plan'; }
+      if (S.phase === 'ended') return showToast('Trip already ended');
+      S.stopsLeft = 2; A.demoNextStop();
+    },
+    demoDelay() { if (S.phase === 'ended') return showToast('Trip already ended'); S.banner = 'delay'; renderLayer(); },
+    demoSignal() { S.signal = !S.signal; S.banner = S.signal ? null : 'signal'; renderChrome(); renderLayer(); },
+    demoReset() { clearInterval(countT); S = fresh(); render(); }
+  };
+
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-act]'); if (!el) return;
+    if (el.getAttribute('aria-disabled') === 'true' && el.dataset.act !== 'navEnd') return;
+    const fn = A[el.dataset.act]; if (fn) fn(el.dataset.arg, e);
+  });
+  document.addEventListener('keydown', e => {
+    if (S.view !== 'reels' || S.reel.hint || S.reel.poll != null) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); A.rlNext(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); A.rlPrev(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
